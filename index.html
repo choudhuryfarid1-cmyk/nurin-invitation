@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Tiny Lunch Proposal 💌</title>
+<style>
+  :root{
+    --pink:#b65378;
+    --pink2:#f8dfe8;
+    --cream:#fffaf5;
+    --ink:#34282e;
+    --muted:#7d6d74;
+    --card:rgba(255,255,255,.92);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; overflow-x:hidden;
+    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 10% 10%, #ffe9f0 0 9%, transparent 30%),
+      radial-gradient(circle at 90% 90%, #eaf3ff 0 10%, transparent 32%),
+      linear-gradient(135deg,#fff8fa,#fffdf8 55%,#f6f9ff);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .floating{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .floaty{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:.45}
+  @keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+  .card{
+    position:relative;z-index:2;width:min(760px,100%);
+    background:var(--card); backdrop-filter:blur(12px);
+    border:1px solid rgba(120,70,90,.12); border-radius:32px;
+    box-shadow:0 25px 70px rgba(65,35,48,.14);
+    padding:28px 22px 25px;text-align:center;
+  }
+  .screen{display:none}.screen.active{display:block;animation:screenIn .48s ease both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;color:var(--pink)}
+  h1{font-size:clamp(34px,8vw,60px);line-height:1;margin:9px 0 10px}
+  .subtitle{max-width:560px;margin:0 auto 22px;color:var(--muted);font-size:17px;line-height:1.6}
+  .btns{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+  button{
+    border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:800;
+    cursor:pointer;transition:.18s transform,.18s box-shadow;
+  }
+  button:hover{transform:translateY(-2px)}
+  .primary{background:var(--pink);color:#fff;box-shadow:0 9px 22px rgba(182,83,120,.25)}
+  .soft{background:#f4e7ec;color:#744456}
+  .outline{background:#fff;border:1px solid #e8d7de;color:#744456}
+
+  /* Cute blue robotic-cat animation */
+  .cat-stage{
+    width:260px;height:210px;margin:2px auto 12px;position:relative;
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .cat{
+    width:118px;height:125px;background:#2fa7dc;border-radius:50% 50% 44% 44%;
+    position:relative;box-shadow:inset -7px -10px 0 rgba(0,0,0,.08);
+    animation:breathe 2.4s ease-in-out infinite;
+  }
+  @keyframes breathe{50%{transform:translateY(-4px)}}
+  .ear{position:absolute;width:30px;height:38px;background:#2fa7dc;top:-17px;border-radius:55% 55% 10% 10%}
+  .ear.left{left:9px;transform:rotate(-23deg)}.ear.right{right:9px;transform:rotate(23deg)}
+  .face{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:86px;height:70px;background:#fff;border-radius:50%}
+  .eye{position:absolute;width:10px;height:16px;background:#222;border-radius:50%;top:20px}
+  .eye.l{left:25px}.eye.r{right:25px}
+  .tear{position:absolute;width:7px;height:16px;background:#69bff0;border-radius:50% 50% 55% 55%;top:37px;opacity:0;transform:scaleY(.4);z-index:3}
+  .tear.l{left:25px}.tear.r{right:25px}
+  .cry-cloud{position:absolute;left:50%;top:-34px;transform:translateX(-50%);font-size:25px;opacity:0;pointer-events:none}
+  .cat.crying .mouth{height:13px;border-bottom:0;border-top:2px solid #333;top:49px}
+  .cat.crying .tear{animation:tears 1s ease-in-out infinite}
+  .cat.crying .cry-cloud{animation:cloudIn .7s ease forwards}
+  .cat.crying{animation:cryBounce .55s ease-in-out infinite alternate}
+  @keyframes tears{0%,100%{opacity:0;transform:translateY(-2px) scaleY(.4)}30%,70%{opacity:1;transform:translateY(4px) scaleY(1)}}
+  @keyframes cloudIn{to{opacity:1;transform:translateX(-50%) translateY(-5px)}}
+  @keyframes cryBounce{to{transform:translateY(3px) rotate(-1deg)}}
+  .nose{position:absolute;width:8px;height:8px;background:#e34b6f;border-radius:50%;left:50%;top:39px;transform:translateX(-50%)}
+  .mouth{position:absolute;width:28px;height:15px;border-bottom:2px solid #333;border-radius:50%;left:50%;top:45px;transform:translateX(-50%)}
+  .collar{position:absolute;left:0;right:0;bottom:20px;height:10px;background:#df334b}
+  .bell{position:absolute;width:15px;height:15px;border-radius:50%;background:#f6c64c;bottom:12px;left:50%;transform:translateX(-50%)}
+  .cake{
+    position:absolute;right:5px;bottom:39px;width:65px;height:40px;
+    animation:eat 3s ease-in-out infinite;
+  }
+  .cake .base{position:absolute;bottom:0;width:65px;height:24px;background:#d89a5b;border-radius:9px 9px 15px 15px}
+  .cake .cream{position:absolute;bottom:18px;width:65px;height:15px;background:#fff1d2;border-radius:50%}
+  .cake .cherry{position:absolute;width:9px;height:9px;border-radius:50%;background:#e44c62;top:2px;left:30px}
+  @keyframes eat{
+    0%,30%,100%{transform:translate(0,0) rotate(0)}
+    45%,62%{transform:translate(-45px,-12px) rotate(-10deg)}
+    72%{transform:translate(0,0) rotate(0)}
+  }
+  .crumb{position:absolute;right:60px;bottom:76px;font-size:18px;animation:crumb 3s ease-in-out infinite}
+  @keyframes crumb{0%,55%,100%{opacity:0;transform:translate(0,0)}65%{opacity:1;transform:translate(-8px,-5px)}75%{opacity:0;transform:translate(-17px,-9px)}}
+  .plate{width:190px;height:30px;border-radius:50%;background:#fff;border:2px solid #eadfe2;position:absolute;bottom:15px;left:50%;transform:translateX(-50%)}
+
+  .places{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0 15px}
+  .place{
+    border:2px solid transparent;background:#fff;border-radius:22px;overflow:hidden;
+    text-align:left;cursor:pointer;box-shadow:0 8px 24px rgba(60,35,48,.07);transition:.18s;
+  }
+  .place:hover{transform:translateY(-4px)}
+  .place.selected{border-color:var(--pink);background:#fff7fa}
+  .thumb{
+    height:128px;display:flex;align-items:center;justify-content:center;font-size:55px;
+    position:relative;overflow:hidden;
+  }
+  .thumb:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.22))}
+  .asia{background:linear-gradient(135deg,#ffd8bd,#f4a8a8)}
+  .bbq{background:linear-gradient(135deg,#ffd37d,#e97d62)}
+  .hotpot{background:linear-gradient(135deg,#ffd2c2,#ed8f78)}
+  .bishal{background:linear-gradient(135deg,#d7d0ff,#9f91d8)}
+  .foodlove{background:linear-gradient(135deg,#ffd6e5,#e99bb9)}
+  .pause{background:linear-gradient(135deg,#d8eadb,#91bba1)}
+  .biva{background:linear-gradient(135deg,#ffe5a8,#e9bd68)}
+  .zorko{background:linear-gradient(135deg,#c8e6f4,#80b9d5)}
+  .silsilaa{background:linear-gradient(135deg,#ead8c9,#c29e86)}
+  .choose{background:linear-gradient(135deg,#dcd8ff,#f3d5ec)}
+  .place-body{padding:13px 14px 15px}
+  .place h3{margin:0 0 5px;font-size:17px}.place p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+  .hint{font-size:13px;color:#907f86;margin-top:12px}
+
+  .chosen{
+    display:inline-block;background:#fff4f7;border:1px solid #f0d5df;border-radius:16px;
+    padding:10px 15px;margin:5px 0 18px;font-weight:800;color:#874861;
+  }
+  .datebox{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:500px;margin:0 auto 18px}
+  input{
+    width:100%;padding:13px 14px;border-radius:14px;border:1px solid #e4d7dc;
+    background:#fff;font:inherit;color:var(--ink);
+  }
+  .final-note{font-size:18px;line-height:1.6;color:#5f4d55}
+  .tiny{font-size:12px;color:#9a8b91;margin-top:14px}
+  .confetti{position:fixed;top:-30px;font-size:22px;z-index:10;animation:fall 3s ease-in forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(600deg);opacity:0}}
+  @media(max-width:650px){
+    .places{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:450px){
+    .places{grid-template-columns:1fr}
+    .card{padding:25px 15px}
+    .datebox{grid-template-columns:1fr}
+  }
+
+#acceptButton{cursor:pointer}
+.whatsapp-note{margin-top:10px;font-size:.82rem;opacity:.68}
+</style>
+<meta name="version" content="v3-final-lunch-unlocked">
+
+<style id="final-invitation-style">
+.invitation-card {
+  position: relative;
+  max-width: 560px;
+  margin: 18px auto 0;
+  padding: 46px 34px 42px;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(91,116,83,.08) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 86%, rgba(91,116,83,.07) 0 2px, transparent 3px),
+    #fbf7ee;
+  border: 1px solid rgba(76,94,67,.28);
+  box-shadow: 0 18px 45px rgba(55,62,48,.13);
+  color: #293329;
+  overflow: hidden;
+}
+.invitation-card::before,
+.invitation-card::after {
+  content: "❧";
+  position: absolute;
+  color: rgba(73,102,72,.34);
+  font-size: 34px;
+  line-height: 1;
+}
+.invitation-card::before { top: 14px; left: 18px; transform: rotate(-18deg); }
+.invitation-card::after { bottom: 12px; right: 18px; transform: rotate(162deg); }
+.invitation-kicker {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #66745f;
+  margin-bottom: 28px;
+}
+.invitation-name {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 31px;
+  font-style: italic;
+  margin-bottom: 18px;
+}
+.invitation-body {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.75;
+}
+.invitation-body em {
+  color: #596b52;
+}
+.invitation-footer {
+  margin-top: 30px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 17px;
+  color: #596b52;
+}
+.invitation-details {
+  margin-top: 24px;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  letter-spacing: .05em;
+  color: #697266;
+}
+@media (max-width: 520px) {
+  .invitation-card { padding: 38px 24px 36px; }
+  .invitation-body { font-size: 16px; }
+  .invitation-name { font-size: 28px; }
+}
+</style>
+
+</head>
+<body>
+<div class="floating" id="floating"></div>
+
+<main class="card">
+  <section class="screen active" id="ask">
+    <div class="eyebrow">A tiny proposal 💌</div>
+
+    <div class="cat-stage" aria-label="cute blue robotic cat eating a little cake">
+      <div class="plate"></div>
+      <div class="cake">
+        <div class="base"></div><div class="cream"></div><div class="cherry"></div>
+      </div>
+      <div class="crumb">✦</div>
+      <div class="cat">
+        <div class="ear left"></div><div class="ear right"></div>
+        <div class="face">
+          <div class="eye l"></div><div class="eye r"></div>
+          <div class="tear l"></div><div class="tear r"></div>
+          <div class="nose"></div><div class="mouth"></div>
+        </div>
+        <div class="collar"></div><div class="bell"></div><div class="cry-cloud">☁️</div>
+      </div>
+    </div>
+
+    <h1>Lunch? 🍽️</h1>
+    <p class="subtitle">
+      I have a very important question.<br>
+      Would you like to have lunch with me? 👉🏻👈🏻
+    </p>
+    <div class="btns">
+      <button class="primary" onclick="yes()">Yes, I'd like that ☺️</button>
+      <button class="soft" onclick="maybe()">Let me think 👀</button>
+    </div>
+    <div class="tiny">No pressure. The little cake-eating creature will patiently await your decision.</div>
+  </section>
+
+  <section class="screen" id="maybe">
+    <div class="eyebrow">Completely fair 😌</div>
+    <h1>No rush.</h1>
+    <p class="subtitle">
+      Take your time. The lunch proposal is still sitting here looking very polite.
+    </p>
+    <div class="btns">
+      <button class="primary" onclick="yes()">Okay, let's see the options 🤭</button>
+      <button class="outline" onclick="makeCatCry('ask')">Actually, I'll decide later</button>
+    </div>
+  </section>
+
+  <section class="screen" id="places">
+    <div class="eyebrow">Step two: choose our food quest</div>
+    <h1>Where should we go? 🌸</h1>
+    <p class="subtitle">Pick one, or exercise your constitutional right to choose somewhere else.</p>
+
+    <div class="places">
+      <div class="place" onclick="pick(this,'Hot Pot Chicken')">
+        <div class="thumb hotpot">🍗🔥</div>
+        <div class="place-body"><h3>Hot Pot Chicken</h3><p>Something warm, spicy and satisfying.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'The Taste Asia')">
+        <div class="thumb asia">🥢🍜</div>
+        <div class="place-body"><h3>The Taste Asia</h3><p>Chinese, Indian & more.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'The Bishal Grandeur')">
+        <div class="thumb bishal">🍽️✨</div>
+        <div class="place-body"><h3>The Bishal Grandeur</h3><p>A lovely setting for a meal.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Food and Love')">
+        <div class="thumb foodlove">🍰💗</div>
+        <div class="place-body"><h3>Food and Love</h3><p>Good food, good company.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Pause Café')">
+        <div class="thumb pause">☕🌿</div>
+        <div class="place-body"><h3>Pause Café</h3><p>A little pause from the usual routine.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Biva')">
+        <div class="thumb biva">🥗🍴</div>
+        <div class="place-body"><h3>Biva</h3><p>Another contender for our lunch date.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Zorko')">
+        <div class="thumb zorko">🍔🍟</div>
+        <div class="place-body"><h3>Zorko</h3><p>Casual bites and comfort food.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Silsilaa')">
+        <div class="thumb silsilaa">🍛🌸</div>
+        <div class="place-body"><h3>Silsilaa</h3><p>A place to consider.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Barbeque Nation')">
+        <div class="thumb bbq">🔥🍢</div>
+        <div class="place-body"><h3>Barbeque Nation</h3><p>Grill-at-the-table + buffet chaos.</p></div>
+      </div>
+
+      <div class="place" onclick="pick(this,'Your choice')">
+        <div class="thumb choose">🎀✨</div>
+        <div class="place-body"><h3>You choose!</h3><p>I'll happily surrender the menu.</p></div>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="continuePlace()">This one ☺️</button>
+    </div>
+    <div class="hint">You can also pick “You choose!” and tell me your idea.</div>
+  </section>
+
+  <section class="screen" id="plan">
+    <div class="eyebrow">The highly official paperwork</div>
+    <h1>So... it's a plan? 🫶</h1>
+    <div class="chosen" id="chosen"></div>
+    <p class="subtitle">All that's left is the boring logistical stuff.</p>
+
+    <div class="datebox">
+      <input id="date" type="date">
+      <input id="time" type="time">
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="finish()">Confirm lunch ✨</button>
+      <button class="soft" onclick="show('places')">Change place</button>
+    </div>
+    <div class="tiny">Date and time are optional. This is a proposal, not a government form.</div>
+  </section>
+
+  <section class="screen" id="done">
+    <div class="eyebrow">Approved by the lunch committee</div>
+    <div class="invitation-card">
+      <div class="invitation-kicker">A little invitation</div>
+      <div class="invitation-name">Nurin,</div>
+      <div class="invitation-body">
+        Farid would be delighted to have your company<br>
+        for a <em>déjeuner</em> on <span id="invitationDate">a date to be decided</span>.
+      </div>
+      <div class="invitation-footer">À bientôt. 🌿</div>
+      <div class="invitation-details" id="finalDetails"></div>
+    </div>
+    <p class="final-note" id="finalText"></p>
+    <div class="btns">
+      <button type="button" id="acceptButton" onclick="acceptInvitation()">I accept ✉️</button>
+      <button class="primary" onclick="celebrate()">Yay 💗</button>
+      <button class="soft" onclick="show('places')">Wait, I want to change something</button>
+    </div>
+    <p class="whatsapp-note">One last step: send the message in WhatsApp 💌</p>
+  </section>
+</main>
+
+<script>
+let selected = "";
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function yes(){
+  show('places');
+}
+
+function makeCatCry(nextScreen='maybe'){
+  show('ask');
+  const cat = document.querySelector('.cat');
+  if(!cat) { show(nextScreen); return; }
+  cat.classList.remove('crying');
+  void cat.offsetWidth;
+  cat.classList.add('crying');
+
+  // Let the tiny creature have its dramatic two seconds.
+  setTimeout(()=>{
+    cat.classList.remove('crying');
+    show(nextScreen);
+  }, 1400);
+}
+
+function maybe(){
+  makeCatCry('maybe');
+}
+
+function pick(el,name){
+  document.querySelectorAll('.place').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  selected=name;
+}
+function continuePlace(){
+  if(!selected){
+    alert("Pick a place first 😭");
+    return;
+  }
+  document.getElementById('chosen').textContent = "🍽️ " + selected;
+  show('plan');
+}
+function finish(){
+  const d=document.getElementById('date').value;
+  const t=document.getElementById('time').value;
+  let details = `Lunch at <strong>${selected}</strong> it is.`;
+  if(d){
+    const date = new Date(d+"T12:00:00");
+    const formattedDate = date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    details += `<br><br>📅 ${formattedDate}`;
+    document.getElementById('invitationDate').textContent = formattedDate;
+  } else {
+    document.getElementById('invitationDate').textContent = 'a date to be decided';
+  }
+  if(t) details += ` · ⏰ ${t}`;
+  details += `<br><br>Now all that's left is showing up. ☺️`;
+  document.getElementById('finalText').innerHTML=details;
+  show('done');
+}
+function celebrate(){
+  const chars=['💗','✨','🌸','🍓','🥢','🍰','💕'];
+  for(let i=0;i<55;i++){
+    const c=document.createElement('div');
+    c.className='confetti';
+    c.textContent=chars[Math.floor(Math.random()*chars.length)];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDelay=Math.random()*.7+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3600);
+  }
+}
+
+// Floating background doodles
+const bg=['♡','✦','🌸','♡','·','♥'];
+for(let i=0;i<22;i++){
+  const x=document.createElement('div');
+  x.className='floaty';
+  x.textContent=bg[Math.floor(Math.random()*bg.length)];
+  x.style.left=Math.random()*100+'vw';
+  x.style.fontSize=(12+Math.random()*18)+'px';
+  x.style.animationDuration=(7+Math.random()*8)+'s';
+  x.style.animationDelay=Math.random()*8+'s';
+  document.getElementById('floating').appendChild(x);
+}
+
+
+
+
+function acceptInvitation() {
+  // The restaurant cards use the page's actual `selected` variable.
+  const place = (typeof selected !== 'undefined' && selected)
+    ? selected
+    : 'I’ll choose the place!';
+
+  const timeEl = document.getElementById('time');
+  const dateEl = document.getElementById('date');
+  const time = timeEl && timeEl.value ? timeEl.value : 'To be decided';
+  let date = 'a date to be decided';
+  if (dateEl && dateEl.value) {
+    date = new Date(dateEl.value + 'T12:00:00').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }
+
+  const message = `Dear Farid,
+
+I would be delighted to accept your invitation for déjeuner on ${date}.
+
+Venue: ${place}
+Time: ${time}
+
+Looking forward to a lovely afternoon.
+
+À bientôt,
+Nurin 🌿`;
+
+  window.location.href = 'https://wa.me/?text=' + encodeURIComponent(message);
+}
+
+</script>
+
+<script id="final-invitation-details">
+document.addEventListener("DOMContentLoaded", () => {
+  const details = document.getElementById("finalDetails");
+  if (!details) return;
+  const selectedPlace =
+    window.selectedPlace ||
+    window.selectedRestaurant ||
+    localStorage.getItem("selectedPlace") ||
+    "";
+  const selectedTime =
+    window.selectedTime ||
+    localStorage.getItem("selectedTime") ||
+    "";
+  const bits = [];
+  if (selectedPlace) bits.push(selectedPlace);
+  if (selectedTime) bits.push(selectedTime);
+  if (bits.length) details.textContent = bits.join("  •  ");
+});
+</script>
+
+</body>
+</html>
